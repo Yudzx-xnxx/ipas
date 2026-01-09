@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mapping Tugas Bab 5 IPAS — Energi</title>
+  <style>
+    :root{
+      --bg: #0b0f17;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+      --accent: #7dd3fc;
+      --accent2: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(125,211,252,.14), transparent 55%),
+        radial-gradient(1000px 650px at 80% 20%, rgba(167,139,250,.12), transparent 55%),
+        radial-gradient(1000px 700px at 50% 95%, rgba(52,211,153,.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 26px 16px 60px;
+    }
+
+    header{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .title h1{
+      margin:0;
+      font-size: clamp(20px, 3vw, 30px);
+      letter-spacing: .2px;
+    }
+    .title p{
+      margin:0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .toolbar{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .search{
+      position: relative;
+      min-width: min(420px, 92vw);
+      flex: 1;
+    }
+    .search input{
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+    .search input::placeholder{ color: rgba(255,255,255,.45); }
+    .search .icon{
+      position:absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,.55);
+      font-size: 16px;
+      user-select:none;
+      pointer-events:none;
+    }
+
+    .btn{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      user-select:none;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.09);
+      border-color: rgba(255,255,255,.18);
+    }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn .dot{
+      width: 9px; height: 9px; border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(125,211,252,.12);
+    }
+    .btn.secondary .dot{ background: var(--accent2); box-shadow: 0 0 0 4px rgba(167,139,250,.12); }
+    .btn.ok .dot{ background: var(--ok); box-shadow: 0 0 0 4px rgba(52,211,153,.12); }
+
+    .board{
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .board-head{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items:center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), transparent);
+    }
+
+    .legend{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+    }
+    .chip kbd{
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.78);
+    }
+
+    .content{
+      padding: 18px 16px 22px;
+      overflow:auto;
+    }
+
+    /* Tree / Mapping */
+    .tree{
+      margin: 0;
+      padding: 0 0 0 10px;
+      list-style: none;
+    }
+    .node{
+      position: relative;
+      margin: 10px 0;
+      padding-left: 18px;
+    }
+    .node::before{
+      content:"";
+      position:absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255,255,255,.12);
+    }
+    .node:last-child::before{
+      bottom: 18px; /* stop line a bit earlier */
+    }
+    .node > .row{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+    }
+    .toggle{
+      width: 30px;
+      height: 30px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      cursor: pointer;
+      display:grid;
+      place-items:center;
+      color: rgba(255,255,255,.85);
+      transition: background .12s ease, transform .12s ease, border-color .12s ease;
+      flex: 0 0 auto;
+    }
+    .toggle:hover{
+      background: rgba(255,255,255,.09);
+      border-color: rgba(255,255,255,.18);
+      transform: translateY(-1px);
+    }
+    .toggle:active{ transform: translateY(0px) scale(.99); }
+    .toggle[aria-expanded="false"] .chev{ transform: rotate(-90deg); }
+    .chev{ transition: transform .15s ease; font-size: 14px; }
+
+    .card{
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.045);
+      display:flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      min-width: 260px;
+    }
+    .left{
+      display:flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .label{
+      font-weight: 700;
+      letter-spacing: .2px;
+      font-size: 14px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .meta{
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge{
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: rgba(255,255,255,.78);
+    }
+    .kind{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      color: rgba(255,255,255,.72);
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+    .kind .dot{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(125,211,252,.10);
+    }
+    .kind.bab .dot{ background: var(--accent2); box-shadow: 0 0 0 4px rgba(167,139,250,.10); }
+    .kind.sub .dot{ background: var(--ok); box-shadow: 0 0 0 4px rgba(52,211,153,.10); }
+
+    .children{
+      margin: 10px 0 0 0;
+      padding: 0 0 0 14px;
+      list-style:none;
+    }
+    .children[hidden]{ display:none; }
+
+    /* highlight search */
+    .hit .card{
+      border-color: rgba(125,211,252,.35);
+      box-shadow: 0 0 0 3px rgba(125,211,252,.12), var(--shadow);
+      background: rgba(125,211,252,.06);
+    }
+    mark{
+      background: rgba(251,191,36,.22);
+      color: var(--text);
+      padding: 0 .25em;
+      border-radius: 6px;
+    }
+
+    /* footer note */
+    .note{
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,.14);
+      color: rgba(255,255,255,.70);
+      background: rgba(255,255,255,.03);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .note b{ color: rgba(255,255,255,.92); }
+
+    /* print */
+    @media print{
+      body{ background: #fff; color: #111; }
+      .btn, .search, .legend { display:none !important; }
+      .board{ box-shadow:none; border: 1px solid #ddd; }
+      .card{ background: #fff; border: 1px solid #ddd; }
+      .node::before{ background:#ddd; }
+      .note{ border: 1px dashed #bbb; color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Mapping Tugas Bab 5 IPAS — Energi</h1>
+        <p>Mind map interaktif: berani tampil beda, hahaha</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <div class="icon">⌕</div>
+          <input id="q" type="text" placeholder="Cari contoh: 'listrik', 'nuklir', 'perubahan'…" autocomplete="off" />
+        </div>
+        <button class="btn ok" id="expandAll" type="button"><span class="dot"></span>Expand All</button>
+        <button class="btn secondary" id="collapseAll" type="button"><span class="dot"></span>Collapse All</button>
+        <button class="btn" id="printBtn" type="button"><span class="dot"></span>Print</button>
+      </div>
+    </header>
+
+    <section class="board">
+      <div class="board-head">
+        <div class="legend">
+          <span class="chip"><span class="kind bab"><span class="dot"></span></span>Bab / Topik</span>
+          <span class="chip"><span class="kind sub"><span class="dot"></span></span>Sub Bab</span>
+          <span class="chip">Shortcut: <kbd>/</kbd> fokus cari, <kbd>Esc</kbd> reset</span>
+        </div>
+        <div class="legend">
+          <span class="chip">Klik kartu untuk <b>copy judul</b></span>
+        </div>
+      </div>
+
+      <div class="content">
+        <ul class="tree" id="tree">
+
+          <!-- ROOT -->
+          <li class="node" data-text="bab 5 ipas energi mapping">
+            <div class="row">
+              <button class="toggle" type="button" aria-expanded="true" data-toggle>
+                <span class="chev">▾</span>
+              </button>
+              <div class="card" data-copy>
+                <div class="left">
+                  <div class="label">BAB 5 — ENERGI (IPAS)</div>
+                  <div class="meta">
+                    <span class="badge">Mapping</span>
+                    <span class="badge">Mind Map</span>
+                  </div>
+                </div>
+                <div class="kind bab"><span class="dot"></span><span>Bab</span></div>
+              </div>
+            </div>
+
+            <ul class="children">
+
+              <!-- 1 -->
+              <li class="node" data-text="bentuk-bentuk energi energi potensial energi kinetik energi mekanik energi kimia energi panas energi cahaya energi listrik">
+                <div class="row">
+                  <button class="toggle" type="button" aria-expanded="true" data-toggle><span class="chev">▾</span></button>
+                  <div class="card" data-copy>
+                    <div class="left">
+                      <div class="label">1. BENTUK-BENTUK ENERGI</div>
+                      <div class="meta"><span class="badge">7 sub bab</span></div>
+                    </div>
+                    <div class="kind bab"><span class="dot"></span><span>Topik</span></div>
+                  </div>
+                </div>
+                <ul class="children">
+                  <li class="node" data-text="energi potensial">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">1) Energi Potensial</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="energi kinetik">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">2) Energi Kinetik</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="energi mekanik">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">3) Energi Mekanik</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="energi kimia energi mimia">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">4) Energi Kimia</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="energi panas">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">5) Energi Panas</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="energi cahaya">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">6) Energi Cahaya</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="energi listrik">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">7) Energi Listrik</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- 2 -->
+              <li class="node" data-text="perubahan bentuk energi macam macam proses perubahan bentuk energi keuntungan kerugian">
+                <div class="row">
+                  <button class="toggle" type="button" aria-expanded="true" data-toggle><span class="chev">▾</span></button>
+                  <div class="card" data-copy>
+                    <div class="left">
+                      <div class="label">2. PERUBAHAN BENTUK ENERGI</div>
+                      <div class="meta"><span class="badge">3 sub bab</span></div>
+                    </div>
+                    <div class="kind bab"><span class="dot"></span><span>Topik</span></div>
+                  </div>
+                </div>
+                <ul class="children">
+                  <li class="node" data-text="macam macam perubahan bentuk energi">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">1) Macam-macam Perubahan Bentuk Energi</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="proses perubahan bentuk energi peoses perubahan bentuk energi">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">2) Proses Perubahan Bentuk Energi</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="keuntungan dan kerugian perubahan bentuk energi">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">3) Keuntungan & Kerugian Perubahan Bentuk Energi</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- 3 -->
+              <li class="node" data-text="energi terbarukan energi alternatif nuklir surya panas bumi biogas biodiesel bioetanol hidro power tenaga air tenaga angin wind power">
+                <div class="row">
+                  <button class="toggle" type="button" aria-expanded="true" data-toggle><span class="chev">▾</span></button>
+                  <div class="card" data-copy>
+                    <div class="left">
+                      <div class="label">3. ENERGI TERBARUKAN & ENERGI ALTERNATIF</div>
+                      <div class="meta"><span class="badge">8 sub bab</span></div>
+                    </div>
+                    <div class="kind bab"><span class="dot"></span><span>Topik</span></div>
+                  </div>
+                </div>
+                <ul class="children">
+                  <li class="node" data-text="pembangkit listrik tenaga nuklir">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">1) PLTN — Pembangkit Listrik Tenaga Nuklir</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="pembangkit listrik tenaga surya">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">2) PLTS — Pembangkit Listrik Tenaga Surya</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="pembangkit listrik tenaga panas bumi geothermal">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">3) PLTPB — Pembangkit Listrik Tenaga Panas Bumi</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="biogas">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">4) Biogas</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="biodiesel">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">5) Biodiesel</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="bioetanol">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">6) Bioetanol</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="pembangkit listrik tenaga air hydro power hidro power">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">7) PLTA — Tenaga Air (Hydro Power)</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+
+                  <li class="node" data-text="pembangkit listrik tenaga angin wind power">
+                    <div class="row">
+                      <button class="toggle" type="button" aria-expanded="false" data-toggle><span class="chev">▾</span></button>
+                      <div class="card" data-copy>
+                        <div class="left">
+                          <div class="label">8) PLTB — Tenaga Angin (Wind Power)</div>
+                          <div class="meta"><span class="badge">Sub Bab</span></div>
+                        </div>
+                        <div class="kind sub"><span class="dot"></span><span>Sub</span></div>
+                      </div>
+                    </div>
+                    <ul class="children" hidden></ul>
+                  </li>
+                </ul>
+              </li>
+
+            </ul>
+          </li>
+        </ul>
+
+        <div class="note" id="note">
+          <b>Tips:</b> Klik judul untuk menyalin teksnya. Pakai pencarian buat cepat nemu sub-bab.
+          Kalau kamu mau, aku bisa tambah <b>ringkasan 1–2 kalimat</b> per sub-bab (biar mapping-nya lebih “isi”).
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const q = document.getElementById('q');
+    const tree = document.getElementById('tree');
+    const expandAllBtn = document.getElementById('expandAll');
+    const collapseAllBtn = document.getElementById('collapseAll');
+    const printBtn = document.getElementById('printBtn');
+
+    function setExpanded(nodeEl, expanded){
+      const btn = nodeEl.querySelector(':scope > .row [data-toggle]');
+      const children = nodeEl.querySelector(':scope > .children');
+      if (!btn || !children) return;
+
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if (expanded) children.hidden = false;
+      else children.hidden = true;
+    }
+
+    function toggleNode(btn){
+      const nodeEl = btn.closest('.node');
+      const children = nodeEl.querySelector(':scope > .children');
+      if (!children) return;
+
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      setExpanded(nodeEl, !isExpanded);
+    }
+
+    // Init toggles: if a node has no children element, disable toggle
+    [...tree.querySelectorAll('[data-toggle]')].forEach(btn => {
+      const nodeEl = btn.closest('.node');
+      const children = nodeEl.querySelector(':scope > .children');
+      if (!children || children.children.length === 0){
+        // leaf
+        btn.style.opacity = .35;
+        btn.style.cursor = 'default';
+        btn.addEventListener('click', (e) => e.preventDefault());
+        btn.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      btn.addEventListener('click', () => toggleNode(btn));
+    });
+
+    // Copy on card click
+    tree.addEventListener('click', async (e) => {
+      const card = e.target.closest('[data-copy]');
+      if (!card) return;
+
+      const label = card.querySelector('.label')?.innerText?.trim();
+      if (!label) return;
+
+      try{
+        await navigator.clipboard.writeText(label);
+        toast('✅ Disalin: ' + label);
+      }catch{
+        toast('❌ Gagal menyalin (izin clipboard ditolak).');
+      }
+    });
+
+    // Toast (simple)
+    let toastEl;
+    function toast(msg){
+      if (!toastEl){
+        toastEl = document.createElement('div');
+        toastEl.style.position = 'fixed';
+        toastEl.style.left = '50%';
+        toastEl.style.bottom = '18px';
+        toastEl.style.transform = 'translateX(-50%)';
+        toastEl.style.padding = '10px 14px';
+        toastEl.style.border = '1px solid rgba(255,255,255,.14)';
+        toastEl.style.borderRadius = '14px';
+        toastEl.style.background = 'rgba(0,0,0,.55)';
+        toastEl.style.backdropFilter = 'blur(10px)';
+        toastEl.style.color = 'rgba(255,255,255,.92)';
+        toastEl.style.boxShadow = '0 16px 40px rgba(0,0,0,.35)';
+        toastEl.style.fontSize = '13px';
+        toastEl.style.zIndex = '9999';
+        toastEl.style.maxWidth = '92vw';
+        toastEl.style.textAlign = 'center';
+        toastEl.style.opacity = '0';
+        toastEl.style.transition = 'opacity .14s ease, transform .14s ease';
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      toastEl.style.transform = 'translateX(-50%) translateY(-4px)';
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => {
+        toastEl.style.opacity = '0';
+        toastEl.style.transform = 'translateX(-50%) translateY(0px)';
+      }, 1300);
+    }
+
+    function clearHighlights(){
+      [...tree.querySelectorAll('.hit')].forEach(n => n.classList.remove('hit'));
+      // restore labels from data-original if exists
+      [...tree.querySelectorAll('.label')].forEach(l => {
+        if (l.dataset.original){
+          l.innerHTML = l.dataset.original;
+          delete l.dataset.original;
+        }
+      });
+    }
+
+    function expandParents(nodeEl){
+      let cur = nodeEl.parentElement;
+      while(cur && cur !== tree){
+        if (cur.classList.contains('children')){
+          const parentNode = cur.closest('.node');
+          if (parentNode) setExpanded(parentNode, true);
+        }
+        cur = cur.parentElement;
+      }
+    }
+
+    function searchMap(query){
+      clearHighlights();
+      const t = query.trim().toLowerCase();
+      if (!t) return;
+
+      const nodes = [...tree.querySelectorAll('.node')];
+      let any = false;
+
+      nodes.forEach(nodeEl => {
+        const hay = (nodeEl.getAttribute('data-text') || '').toLowerCase();
+        const labelEl = nodeEl.querySelector(':scope > .row .label');
+        if (!labelEl) return;
+
+        const labelText = labelEl.innerText;
+
+        if (hay.includes(t) || labelText.toLowerCase().includes(t)){
+          any = true;
+          nodeEl.classList.add('hit');
+          expandParents(nodeEl);
+
+          // highlight in label
+          if (!labelEl.dataset.original) labelEl.dataset.original = labelEl.innerHTML;
+          const safe = labelText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(safe, 'g'); // whole label fallback
+          // better: highlight query occurrences
+          const re2 = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig');
+          labelEl.innerHTML = labelText.replace(re2, (m)=>`<mark>${m}</mark>`);
+        }
+      });
+
+      if (!any) toast('🔎 Tidak ada hasil untuk: ' + query);
+    }
+
+    q.addEventListener('input', () => searchMap(q.value));
+
+    expandAllBtn.addEventListener('click', () => {
+      [...tree.querySelectorAll('.node')].forEach(n => setExpanded(n, true));
+    });
+
+    collapseAllBtn.addEventListener('click', () => {
+      // keep root expanded for nicer view
+      const nodes = [...tree.querySelectorAll('.node')];
+      nodes.forEach((n, i) => setExpanded(n, i === 0));
+    });
+
+    printBtn.addEventListener('click', () => window.print());
+
+    // shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== q){
+        e.preventDefault();
+        q.focus();
+      }
+      if (e.key === 'Escape'){
+        q.value = '';
+        clearHighlights();
+        toast('🧹 Reset');
+      }
+    });
+  </script>
+</body>
+</html>
